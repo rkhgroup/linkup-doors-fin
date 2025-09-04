@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>База дверей — DoorsDB</title>
+  <link rel="stylesheet" href="styles.css" />
+
+  <script>
+  async function checkIP() {
+    const allowedIPs = ["178.90.40.211", "213.142.33.77"]; // 👈 сюда вставь свои 2 IP
+    try {
+      const res = await fetch("https://api.ipify.org?format=json");
+      const data = await res.json();
+      const userIP = data.ip;
+
+      if (!allowedIPs.includes(userIP)) {
+        document.body.innerHTML = "<h2 style='color:red; text-align:center; margin-top:20%;'>⛔ Доступ запрещён</h2>";
+      }
+    } catch (e) {
+      document.body.innerHTML = "<h2 style='color:red; text-align:center; margin-top:20%;'>⚠ Ошибка проверки доступа</h2>";
+    }
+  }
+
+  window.onload = checkIP;
+</script>
+
+</head>
+<body>
+  <header class="topbar" id="mainHeader" hidden>
+    <div class="topbar-in">
+      <strong>База дверей</strong>
+      <div class="tabs">
+        <button id="tabSearch" class="tab" aria-pressed="true">Поиск</button>
+        <button id="tabAdmin"  class="tab" aria-pressed="false">Админ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ЛЕНДИНГ -->
+<section id="landing" role="region" aria-label="Приветствие">
+  <div style="text-align:center; margin-top:80px">
+    <!-- ЛОГОТИП -->
+    <img src="logo.png" alt="Логотип DoorsDB" style="max-width:140px; margin-bottom:25px;">
+
+    <h1>LinkUP</h1>
+    <h3>Комплекс безопасности и комфорта</h3>
+    <p><button style="margin:20px 0;" class="btn" id="enterBase">Перейти в Базу</button></p>
+    <p style="margin:20px 0; font-size:18px; opacity:.85">
+      База данных со всеми установками по всем адресам и ЖК
+    </p>
+  </div>
+</section>
+
+
+    <!-- ПОИСК -->
+    <section id="viewSearch" hidden role="region" aria-label="Поиск">
+      <div class="search" id="searchBox">
+        <input id="q" type="search" placeholder="Адрес или название ЖК" autocomplete="off" />
+        <div class="suggest" id="suggest"></div>
+      </div>
+      <section id="results"></section>
+    </section>
+
+    <!-- АДМИН -->
+    <section id="viewAdmin" hidden role="region" aria-label="Админ-панель">
+      <h3 style="margin:6px 0 14px">Добавить установку</h3>
+      <form id="f" class="form">
+        <label>Адрес<input type="text" name="address" required></label>
+        <label>Название ЖК<input type="text" name="complex"></label>
+        <label>Город<input type="text" name="city" value="Астана"></label>
+        <label>Тип двери установки
+          <select name="type" required>
+            <option value="standard">Стандартная</option>
+            <option value="modular">Разборная</option>
+            <option value="armored">Бронированная</option>
+            <option value="other">Другая</option>
+          </select>
+        </label>
+        <label>Это дверь от застройщика? <input type="checkbox" name="isBuilderDoor" /></label>
+        <label>Модель замка<input type="text" name="lockModel" placeholder="напр. Kale 252R"></label>
+        <label>Дата установки<input type="date" name="date" required></label>
+        <label>Доп. комплектующие (через запятую)
+          <textarea name="extras" placeholder="торцевая планка 30мм, доводчик"></textarea>
+        </label>
+
+        <div>
+          <div style="margin-bottom:6px"><strong>Фото двери (1–5 вертикальных)</strong> <span class="muted">(только если НЕ от застройщика)</span></div>
+          <div class="upload" id="uploadSlots"></div>
+        </div>
+
+        <div>
+          <div style="margin:10px 0 6px"><strong>Фото от застройщика (0–3)</strong> — добавятся к адресу, если их ещё нет</div>
+          <div class="upload" id="builderSlots"></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" type="submit">Сохранить</button>
+          <button class="btn" type="reset">Очистить</button>
+          <button class="btn" type="button" id="gotoBase">Перейти в Базу</button>
+        </div>
+      </form>
+
+      <div class="block" style="margin-top:12px;padding:10px 14px">
+        <div><strong>Ответ сервера</strong></div>
+        <pre id="dump" style="white-space:pre-wrap"></pre>
+      </div>
+
+      <div class="block" style="margin-top:12px;padding:10px 14px">
+        <div><strong>Инфо-текст</strong></div>
+        <div id="infoText">Здесь позже будет текст, который вы впишете вручную</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    // кнопка "Перейти в Базу" с лендинга
+    document.getElementById("enterBase").addEventListener("click", () => {
+      document.getElementById("landing").hidden = true;
+      document.getElementById("mainHeader").hidden = false;
+      document.getElementById("viewSearch").hidden = false;
+    });
+
+    // кнопка "Перейти в Базу" из админки
+    document.getElementById("gotoBase").addEventListener("click",()=>{
+      document.getElementById("tabSearch").click();
+    });
+  </script>
+</body>
+</html>
